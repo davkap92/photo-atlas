@@ -2,6 +2,10 @@
 
 Get coordinates from your signed-in Google Photos library. Use Photo Atlas to explore where and when you took photos and videos. You need Python 3.10 or later and a browser.
 
+These examples use fictional data for 399 photos and videos across Europe. The heatmap shows where most photos were taken. The [travel diary](#explore-the-travel-diary) groups them by country and date.
+
+![Photo Atlas heatmap of Europe with location filters and a capture timeline from 2016 to 2026](https://github.com/user-attachments/assets/58a7e9a3-5d0d-43c2-bb57-33089e8f67ff)
+
 ## Export location data
 
 1. Follow the [Google Photos Toolkit installation instructions](https://github.com/xob0t/Google-Photos-Toolkit#how-to-install). Use version 3.2.0 or later.
@@ -35,6 +39,8 @@ The Toolkit uses the Google Photos website. It can export coordinates for photos
 ## Explore the travel diary
 
 Select **Travel diary** in the header. The diary starts with all mapped items. Map filters do not limit the diary.
+
+![Example travel diary with 14 flags, 39 cities and towns, and a dated travel log](https://github.com/user-attachments/assets/a66c1ee2-04be-4a69-8c65-6219c03d276f)
 
 - Search for a place or choose a year. The totals show distinct flags, cities and towns, and days with photos or videos.
 - Select a flag to see entries for that country or territory. The year on each flag is the first capture year in the results.
