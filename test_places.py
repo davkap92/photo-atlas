@@ -7,8 +7,23 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from photos_heatmap import Location, match_places, write_outputs
+from build_demo import demo_locations
+from photos_heatmap import Location, match_places, render_html, write_outputs
 from places import PlaceIndex
+
+
+class DemoTests(unittest.TestCase):
+    def test_demo_contains_only_fictional_items(self):
+        html = render_html(demo_locations(), demo=True)
+        self.assertIn('data-demo="true"', html)
+        rows = json.loads(html.split('id="photo-data">')[1].split("</script>")[0])
+        self.assertEqual(len(rows), 399)
+        self.assertEqual(len({row[9] for row in rows}), 14)
+        self.assertEqual(len({row[11] for row in rows}), 39)
+        for index, row in enumerate(rows, 1):
+            self.assertEqual(row[0], f"fictional-{index}")
+            self.assertTrue(row[5].startswith("DEMO_"))
+            self.assertEqual(row[8], "")
 
 
 class CountryGapTests(unittest.TestCase):
@@ -114,6 +129,7 @@ class PlaceTests(unittest.TestCase):
             self.assertEqual(row[5], photo.filename)
             self.assertEqual(row[9:11], ["FR", "Paris"])
             self.assertIn("function initDiary()", html)
+            self.assertIn('data-demo="false"', html)
             with (output / "locations.csv").open(encoding="utf-8", newline="") as source:
                 _, result = csv.reader(source)
                 self.assertEqual(result, list(map(str, photo.csv_row())))

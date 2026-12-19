@@ -82,6 +82,23 @@ a { color: var(--accent); }
   gap: 1rem; padding: .9rem 1.3rem; border-bottom: 1px solid var(--line);
 }
 
+.demo-badge, .demo-link { display: none; }
+body[data-demo="true"] .demo-link {
+  display: inline-flex; align-items: center; gap: .32rem; padding: .4rem .2rem;
+  font-size: .8rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.demo-link:hover span { text-decoration: underline; }
+@media (max-width: 1050px) {
+  .demo-link span { display: none; }
+}
+@media (max-width: 490px) {
+  body[data-demo="true"] .filter-summary { display: none; }
+}
+body[data-demo="true"] .demo-badge {
+  display: inline-block; vertical-align: middle; padding: .18rem .36rem; margin-left: .22rem;
+  background: var(--badge); color: var(--badge-ink); border-radius: 5px;
+  font-size: .64rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+}
 .brand { display: flex; gap: .75rem; align-items: center; min-width: 0; }
 .header-actions { display: flex; justify-self: end; align-items: center; gap: .6rem; }
 .theme-toggle { display: inline-flex; align-items: center; gap: .35rem; }

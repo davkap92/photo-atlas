@@ -5,6 +5,7 @@ const captureDate = new Intl.DateTimeFormat(undefined, {
 });
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const pageSize = 45;
+const isDemo = document.body.dataset.demo === 'true';
 const protectedPhotoHost = /^https:\/\/photos\.fife\.usercontent\.google\.com\//i;
 const themeKey = 'photo-atlas-theme';
 const themes = {
@@ -327,7 +328,7 @@ function showDetails(photo, matches = []) {
   elements['detail-title'].textContent = photo.filename || (photo.isVideo ? 'Untitled video' : 'Untitled photo');
   elements['detail-place'].textContent = photo.place || [photo.city, photo.country].filter(Boolean).join(', ') || 'Location name unavailable';
   elements['detail-date'].textContent = dateText(photo) + (photo.time ? ' · ' + photo.time + ' ' + timezoneLabel(photo.offset) : '');
-  elements['photo-link'].href = 'https://photos.google.com/photo/' + encodeURIComponent(photo.key);
+  if (!isDemo) elements['photo-link'].href = 'https://photos.google.com/photo/' + encodeURIComponent(photo.key);
   const position = nearby.indexOf(photo);
   elements['nearby-nav'].hidden = nearby.length < 2;
   elements['nearby-count'].textContent = (position + 1) + ' / ' + nearby.length;
@@ -470,7 +471,12 @@ elements.next.addEventListener('click', () => showDetails(nearby[nearby.indexOf(
 elements.play.addEventListener('click', () => playbackTimer ? stopPlayback() : startPlayback());
 
 applyTheme();
-elements['library-stat'].textContent = number.format(photos.length) + ' mapped photos and videos'
+if (isDemo) {
+  document.title = 'Photo Atlas demo · Interactive travel map and diary';
+  elements['photo-link'].hidden = true;
+}
+elements['library-stat'].textContent = number.format(photos.length)
+  + (isDemo ? ' fictional items' : ' mapped photos and videos')
   + (years.length ? ' · ' + (years.length === 1 ? years[0] : years[0] + '–' + years.at(-1)) : '');
 renderTimeline();
 filterPhotos();

@@ -3,6 +3,7 @@
 *.html
 !/heatmap.html
 /output*/
+/_site/
 /exports/
 /photos/
 /takeout/

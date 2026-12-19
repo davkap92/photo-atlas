@@ -161,7 +161,7 @@ def read_locations(path, coordinate_format="auto"):
     return locations.values(), counts
 
 
-def write_outputs(directory, locations):
+def render_html(locations, *, demo=False):
     template = TEMPLATE_PATH.read_text(encoding="utf-8")
     css = TEMPLATE_PATH.with_suffix(".css").read_text(encoding="utf-8")
     script = TEMPLATE_PATH.with_suffix(".js").read_text(encoding="utf-8")
@@ -171,7 +171,12 @@ def write_outputs(directory, locations):
     # A filename or place can contain markup. Keep it inside the JSON data block.
     data = data.replace("<", "\\u003c")
     html = template.replace("__HEATMAP_CSS__", css).replace("__HEATMAP_JS__", script)
-    html = html.replace("__DIARY_JS__", diary).replace("__HEATMAP_DATA__", data)
+    html = html.replace("__DEMO__", "true" if demo else "false")
+    return html.replace("__DIARY_JS__", diary).replace("__HEATMAP_DATA__", data)
+
+
+def write_outputs(directory, locations):
+    html = render_html(locations)
 
     directory.mkdir(parents=True, exist_ok=True)
     with (directory / "locations.csv").open("w", encoding="utf-8", newline="") as output:
