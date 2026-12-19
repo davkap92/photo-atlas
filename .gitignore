@@ -1,0 +1,17 @@
+# Photo exports, samples and generated maps
+*.[cC][sS][vV]
+*.html
+!/heatmap.html
+/output*/
+/exports/
+/photos/
+/takeout/
+*.zip
+
+# Local configuration and caches
+.env
+.env.*
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/

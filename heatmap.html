@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Photo Atlas</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.css">
+  <style>__HEATMAP_CSS__</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true"></span>
+      <div>
+        <h1>Photo Atlas</h1>
+        <p id="library-stat"></p>
+      </div>
+    </div>
+    <nav class="view-switch" aria-label="Photo Atlas views">
+      <button type="button" id="map-view" aria-pressed="true" aria-controls="workspace">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>
+        Map
+      </button>
+      <button type="button" id="diary-view" aria-pressed="false" aria-controls="diary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+        Travel diary
+      </button>
+    </nav>
+    <div class="header-actions">
+      <div class="filter-summary" id="map-summary" aria-live="polite">
+        <strong id="match-count"></strong>
+        <span>matching items</span>
+      </div>
+      <button type="button" class="quiet-button theme-toggle" id="theme-toggle" aria-pressed="false">
+        <span aria-hidden="true">◐</span> Light mode
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <aside class="sidebar" aria-label="Filter and browse photos">
+      <form id="filters" class="filters" autocomplete="off">
+        <div class="section-heading">
+          <h2>Explore</h2>
+          <button type="button" class="text-button" id="reset-filters">Reset</button>
+        </div>
+        <button class="diary-scope quiet-button" id="diary-scope" type="button" hidden>
+          <span id="scope-label"></span><span aria-hidden="true">×</span>
+        </button>
+        <label class="field search-field">
+          <span class="visually-hidden">Search place or filename</span>
+          <input type="search" id="search" placeholder="Search place or filename">
+        </label>
+        <div class="field-pair">
+          <label class="field">From <input type="date" id="date-from"></label>
+          <label class="field">To <input type="date" id="date-to"></label>
+        </div>
+        <div class="field-pair">
+          <label class="field">Time of day
+            <select id="time">
+              <option value="all">Any time</option>
+              <option value="0">00:00–05:59</option>
+              <option value="6">06:00–11:59</option>
+              <option value="12">12:00–17:59</option>
+              <option value="18">18:00–23:59</option>
+            </select>
+          </label>
+          <label class="field">Media
+            <select id="media">
+              <option value="all">All media</option>
+              <option value="photo">Photos</option>
+              <option value="video">Videos</option>
+            </select>
+          </label>
+        </div>
+        <p class="time-note">Capture time uses the photo’s timezone when available.</p>
+      </form>
+      <section class="results" aria-labelledby="results-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="results-title">In this view</h2>
+            <p id="view-count"></p>
+          </div>
+          <button type="button" class="quiet-button" id="fit" disabled>Fit results</button>
+        </div>
+        <div class="result-scroll" id="result-scroll">
+          <ol id="items" class="item-list"></ol>
+          <p id="empty" class="empty" hidden></p>
+          <button type="button" class="more quiet-button" id="more" hidden>Show more</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="map-pane" aria-label="Photo map and timeline">
+      <div class="map-stage">
+        <div id="map" aria-label="Map of photo and video locations"></div>
+        <p id="map-message" role="status">Loading map…</p>
+        <div class="map-modes" role="group" aria-label="Map display">
+          <button type="button" id="heat-mode" aria-pressed="true">Heatmap</button>
+          <button type="button" id="points-mode" aria-pressed="false">Points</button>
+        </div>
+        <div class="map-legend" id="map-legend">
+          <span>Fewer photos</span><span class="legend-gradient" aria-hidden="true"></span><span>More photos</span>
+        </div>
+        <article class="photo-detail" id="photo-detail" aria-labelledby="detail-title" hidden>
+          <div class="preview" id="preview" hidden><img id="photo-image" alt="" referrerpolicy="no-referrer"></div>
+          <div class="detail-body">
+            <button type="button" class="close-button" id="close-detail" aria-label="Close photo details">×</button>
+            <p class="detail-type" id="detail-type"></p>
+            <h2 id="detail-title"></h2>
+            <p id="detail-place"></p>
+            <p id="detail-date"></p>
+            <div class="detail-footer">
+              <a id="photo-link" target="_blank" rel="noopener noreferrer">Open in Google Photos ↗</a>
+              <div class="nearby-nav" id="nearby-nav" hidden>
+                <button type="button" id="previous" aria-label="Previous photo near this point">‹</button>
+                <span id="nearby-count"></span>
+                <button type="button" id="next" aria-label="Next photo near this point">›</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <section class="timeline" aria-labelledby="timeline-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="timeline-title">Capture timeline</h2>
+            <p id="timeline-period"></p>
+          </div>
+          <button type="button" class="quiet-button" id="play">Play years</button>
+        </div>
+        <div class="timeline-scroll">
+          <div class="year-chart" id="year-chart" aria-label="Filter by capture year"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <main class="diary" id="diary" hidden>
+    <div class="diary-page">
+      <section class="diary-cover" aria-labelledby="diary-title">
+        <svg class="landscape" viewBox="0 0 780 220" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x2="0" y2="1">
+              <stop stop-color="#183549"/><stop offset="1" stop-color="#508b91"/>
+            </linearGradient>
+            <linearGradient id="sunset" x2="0" y2="1">
+              <stop stop-color="#ffdf9e"/><stop offset="1" stop-color="#f08a64"/>
+            </linearGradient>
+            <path id="pine" d="M0 0l-5 13h2l-5 10h3l-6 11h22L5 23h3L3 13h2Z"/>
+          </defs>
+          <path fill="url(#sky)" d="M0 0h780v220H0z"/>
+          <circle cx="526" cy="97" r="64" fill="url(#sunset)"/>
+          <g fill="none" stroke="#ffdaa1" opacity=".22">
+            <circle cx="526" cy="97" r="72"/><circle cx="526" cy="97" r="80"/>
+          </g>
+          <path fill="#9ec4bd" d="M40 166 161 86l35 23 95-62 27 25 18 5 36 29 47-36 31 22 16-3 48 27 29-19 24 8 38-35 20 11 43-36 112 112v63H0z"/>
+          <path fill="#62989a" d="m150 165 140-118-19 40 16-7-12 32 35-15-3 19 65-10 47-36-18 31 12-3-8 20 61-29 48 27 29-19-15 28 64-12 76-68 112 112v63H0z"/>
+          <path fill="#39717c" d="m20 176 141-70 33 9 32-12 59 25 40-36 19 13 20-9 36 26 20-7 62 31 26-17 20-4 81-53 23 8 63-54 85 76v118H0z"/>
+          <path fill="#acd1c7" d="m527 126 82-54 23 8 63-54 52 47-39-21 2 12-18-15-21 19 4-13-42 39-23-12-16 16 3-10z"/>
+          <path fill="#225160" d="m0 170 122-35 71 13 30-16 61 16 77-22 54 23 48 8 71-7 67-24 46-34 19 10 56-31 58 16v133H0z"/>
+          <path fill="#76aca8" d="M270 166h397v54H270z"/>
+          <path stroke="#ffdb9f" stroke-width="2" opacity=".72" d="M489 168h70m-48 5h30m-64 6h51m-10 5h41m-69 7h42m-32 7h53"/>
+          <path fill="#143543" d="M0 134q150-32 286 22l174 31-133 21H0zm780-27-119 21-68 30-48 10 89 9-22 9 168 20z"/>
+          <g fill="#0c2634">
+            <path d="m780 136-71 15-67 37-94 13-76 19h308z"/>
+            <use href="#pine" transform="translate(626 162) scale(.9)"/><use href="#pine" transform="translate(649 137) scale(1.6)"/>
+            <use href="#pine" transform="translate(671 128) scale(1.7)"/><use href="#pine" transform="translate(696 93) scale(2.3)"/>
+            <use href="#pine" transform="translate(716 115) scale(1.6)"/><use href="#pine" transform="translate(751 59) scale(3.4)"/>
+            <use href="#pine" transform="translate(775 83) scale(2.7)"/>
+            <path d="M0 165q199-16 383 55H0z"/>
+          </g>
+          <path d="M103 36Q195 84 307 37T445 30" stroke="#ffefcc" stroke-width="1.5" stroke-dasharray="4 6" fill="none"/>
+          <path transform="translate(448 30) rotate(23)" fill="#fff1d4" d="m-12-2-4-6h3l6 5h6l-6-13h4L6-3h8q9 3 0 6H6l-9 13h-4l6-13h-6l-6 5h-3l4-6z"/>
+        </svg>
+        <div class="cover-copy">
+          <p id="diary-period"></p>
+          <h2 id="diary-title">Travel diary</h2>
+          <dl class="diary-stats">
+            <div><dt>Flags</dt><dd id="flag-total"></dd></div>
+            <div><dt>Cities &amp; towns</dt><dd id="city-total"></dd></div>
+            <div><dt>Days captured</dt><dd id="day-total"></dd></div>
+          </dl>
+        </div>
+      </section>
+      <div class="diary-tools">
+        <label class="field"><span class="visually-hidden">Find a country, city or place</span>
+          <input id="diary-search" type="search" placeholder="Find a country, city or place">
+        </label>
+        <label class="field"><span class="visually-hidden">Diary year</span>
+          <select id="diary-year"><option value="">All years</option></select>
+        </label>
+        <button type="button" class="text-button" id="clear-diary" hidden>Clear filters</button>
+      </div>
+      <div class="diary-columns">
+        <section class="collection" aria-labelledby="collection-title">
+          <div class="section-heading">
+            <h3 id="collection-title">Flag collection</h3>
+            <button class="text-button" id="all-flags" type="button" hidden>All countries</button>
+          </div>
+          <div class="flag-grid" id="flags"></div>
+          <button class="more quiet-button" id="expand-flags" type="button" hidden></button>
+          <p class="diary-note" id="diary-note"></p>
+        </section>
+        <section class="journal" aria-label="Diary entries">
+          <div class="section-heading">
+            <div class="log-modes" role="group" aria-label="Browse diary">
+              <button type="button" id="log-mode" aria-pressed="true">Travel log</button>
+              <button type="button" id="city-mode" aria-pressed="false">Cities &amp; towns</button>
+            </div>
+            <button id="diary-map" type="button" class="text-button">Show on map ↗</button>
+          </div>
+          <p id="log-summary" aria-live="polite"></p>
+          <ol id="entries"></ol>
+          <button class="more quiet-button" id="more-entries" type="button" hidden>Show more</button>
+        </section>
+      </div>
+      <footer>Countries and nearby cities are estimates. Borders and city data from
+        <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>
+        (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>).
+      </footer>
+    </div>
+  </main>
+  <script type="application/json" id="photo-data">__HEATMAP_DATA__</script>
+  <script type="module">
+__DIARY_JS__
+__HEATMAP_JS__
+  </script>
+</body>
+</html>
