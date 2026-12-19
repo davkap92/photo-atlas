@@ -1,12 +1,14 @@
-# Google Photos heatmap
+# Photo Atlas
 
-Get coordinates from your signed-in Google Photos library. Use Photo Atlas to explore where and when you took photos and videos. You need Python 3.10 or later and a browser.
+Turn a Google Photos metadata export into an interactive heatmap and a [travel diary](#explore-the-travel-diary). Explore your photos by city, country or year.
 
-These examples use fictional data for 399 photos and videos across Europe. The heatmap shows where most photos were taken. The [travel diary](#explore-the-travel-diary) groups them by country and date.
+[**Try the live demo**](https://davkap92.github.io/photo-atlas/) with 399 fictional items across 14 countries. No sign-in or upload is required. Select **Play years** to watch the map change, or open **Travel diary** and choose a flag.
 
-![Photo Atlas heatmap of Europe with location filters and a capture timeline from 2016 to 2026](https://github.com/user-attachments/assets/58a7e9a3-5d0d-43c2-bb57-33089e8f67ff)
+![Photo Atlas heatmap of Europe with location filters and a capture timeline from 2016 to 2026](https://github.com/user-attachments/assets/791a54b4-b2b2-453d-8a09-80979d30a726)
 
 ## Export location data
+
+To make your own atlas, you need Python 3.10 or later and a browser.
 
 1. Follow the [Google Photos Toolkit installation instructions](https://github.com/xob0t/Google-Photos-Toolkit#how-to-install). Use version 3.2.0 or later.
 2. Open [Google Photos](https://photos.google.com/) in the browser where you installed the Toolkit. Sign in to your account.
@@ -32,7 +34,7 @@ The `output/locations.csv` file contains one row for each item with coordinates.
 
 The Toolkit can export coordinates as integers scaled by 10 million. The script detects these values and converts them to decimal degrees. Use `--coordinate-format e7` to specify this format explicitly, including for points very close to 0° latitude and 0° longitude.
 
-The Python script runs locally. The browser loads the map libraries and base map tiles online. The HTML file contains your exact coordinates and photo metadata.
+The Python script runs locally. The browser loads the map libraries and base map tiles online. Keep your output folder private. The HTML and CSV files contain exact coordinates and photo metadata.
 
 The Toolkit uses the Google Photos website. It can export coordinates for photos with estimated locations. The CSV does not label those rows as estimated. To check the source of a location, open the photo's Info panel in Google Photos.
 
@@ -40,7 +42,7 @@ The Toolkit uses the Google Photos website. It can export coordinates for photos
 
 Select **Travel diary** in the header. The diary starts with all mapped items. Map filters do not limit the diary.
 
-![Example travel diary with 14 flags, 39 cities and towns, and a dated travel log](https://github.com/user-attachments/assets/a66c1ee2-04be-4a69-8c65-6219c03d276f)
+![Example travel diary with 14 flags, 39 cities and towns, and a dated travel log](https://github.com/user-attachments/assets/c14cb350-72e7-4208-8c27-e0849126d34e)
 
 - Search for a place or choose a year. The totals show distinct flags, cities and towns, and days with photos or videos.
 - Select a flag to see entries for that country or territory. The year on each flag is the first capture year in the results.
@@ -54,3 +56,9 @@ The script uses the coordinates, place labels and local [GeoNames data](data/REA
 If photos at the same coordinates give different country matches, the script checks their labels. It uses a confirmed city and country for a landmark at that pin if the explicit labels agree. It keeps the original place names in the photo details.
 
 If items have no country match, the script checks the nearest matched captures before and after them. If both captures are in the same country and are at most seven days apart, the script assigns that country to the items. It leaves the city blank. Other unmatched items stay in the log without a flag. The diary works offline.
+
+## Run the demo locally
+
+Run `python3 build_demo.py` and open `_site/index.html`. The script generates the same fictional trips as the live demo. It uses the bundled GeoNames data and does not read any photo exports.
+
+The [GitHub Pages workflow](.github/workflows/pages.yml) runs the tests, builds the demo and publishes only `_site/index.html`.
